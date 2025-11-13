@@ -1,0 +1,34 @@
+{
+  "name": "vazacar",
+  "version": "0.1.0",
+  "description": "VAZACAR - Le marketplace technique multivendeur",
+  "private": true,
+  "scripts": {
+    "verify:strings": "node .ci/verify-strings.js",
+    "verify:strings:strict": "node .ci/verify-strings.js --severity=warning",
+    "verify:strings:shell": ".ci/verify-strings.sh",
+    "lint": "npm run verify:strings",
+    "precommit": "npm run verify:strings",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vazacar/vazacar.git"
+  },
+  "keywords": [
+    "marketplace",
+    "automotive",
+    "vehicles",
+    "parts"
+  ],
+  "author": "VAZACAR",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "dependencies": {
+    "glob": "^10.3.10"
+  },
+  "devDependencies": {}
+}

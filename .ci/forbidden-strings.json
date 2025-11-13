@@ -1,0 +1,209 @@
+{
+  "description": "Configuration for forbidden strings that should never appear in VAZACAR codebase",
+  "version": "1.0.0",
+  "rules": {
+    "competitor_brands": {
+      "description": "Competitor platform names and brands",
+      "severity": "error",
+      "strings": [
+        "mobile.de",
+        "autoscout24",
+        "leboncoin",
+        "lacentrale",
+        "ebay motors",
+        "carvana",
+        "vroom",
+        "carmax",
+        "autotrader",
+        "cars.com"
+      ],
+      "patterns": [
+        "mobile\\.de",
+        "autoscout",
+        "auto-?scout"
+      ],
+      "exceptions": {
+        "files": [
+          "**/*.md",
+          "**/README*",
+          "**/.ci/**"
+        ],
+        "contexts": [
+          "// Reference:",
+          "// Source:",
+          "taxonomie mobile.de",
+          "**Marques concurrentes**"
+        ]
+      }
+    },
+    "brand_violations": {
+      "description": "Incorrect brand usage or typos",
+      "severity": "error",
+      "strings": [
+        "vazacar.com",
+        "VAZACAR.COM",
+        "vazacar.fr",
+        "vazacar.net"
+      ],
+      "allowed_exact": [
+        "vazacar.com"
+      ]
+    },
+    "placeholder_content": {
+      "description": "Development placeholders that should not reach production",
+      "severity": "error",
+      "strings": [
+        "TODO:",
+        "FIXME:",
+        "XXX:",
+        "HACK:",
+        "lorem ipsum",
+        "test@test.com",
+        "example@example.com",
+        "changeme",
+        "password123",
+        "admin123"
+      ],
+      "patterns": [
+        "TODO\\s*:",
+        "FIXME\\s*:",
+        "XXX\\s*:",
+        "HACK\\s*:"
+      ],
+      "exceptions": {
+        "files": [
+          "**/*.md",
+          "**/README*",
+          "**/*.test.*",
+          "**/*.spec.*",
+          "**/test/**",
+          "**/tests/**",
+          "**/__tests__/**"
+        ]
+      }
+    },
+    "hardcoded_credentials": {
+      "description": "Potential hardcoded credentials or secrets",
+      "severity": "error",
+      "patterns": [
+        "password\\s*=\\s*['\"][^'\"]{3,}['\"]",
+        "api[_-]?key\\s*=\\s*['\"][^'\"]{10,}['\"]",
+        "secret\\s*=\\s*['\"][^'\"]{10,}['\"]",
+        "token\\s*=\\s*['\"][^'\"]{20,}['\"]"
+      ],
+      "exceptions": {
+        "files": [
+          "**/*.md",
+          "**/.env.example",
+          "**/*.example.*"
+        ]
+      }
+    },
+    "email_domains": {
+      "description": "Incorrect email domains for VAZACAR",
+      "severity": "error",
+      "strings": [
+        "@gmail.com",
+        "@yahoo.com",
+        "@hotmail.com",
+        "@outlook.com"
+      ],
+      "exceptions": {
+        "files": [
+          "**/*.test.*",
+          "**/*.spec.*",
+          "**/test/**",
+          "**/tests/**"
+        ],
+        "contexts": [
+          "// Example:",
+          "// Test:"
+        ]
+      }
+    },
+    "console_debug": {
+      "description": "Debug console statements",
+      "severity": "warning",
+      "patterns": [
+        "console\\.log\\(",
+        "console\\.debug\\(",
+        "console\\.trace\\(",
+        "debugger;"
+      ],
+      "exceptions": {
+        "files": [
+          "**/logger.*",
+          "**/*.test.*",
+          "**/*.spec.*",
+          "**/scripts/**",
+          "**/tools/**"
+        ]
+      }
+    },
+    "inappropriate_content": {
+      "description": "Profanity and inappropriate language",
+      "severity": "error",
+      "strings": [
+        "fuck",
+        "shit",
+        "damn",
+        "crap",
+        "stupid",
+        "idiot",
+        "dumb"
+      ],
+      "exceptions": {
+        "files": [
+          "**/profanity-filter.*",
+          "**/blocked-usernames.*"
+        ]
+      }
+    },
+    "seo_violations": {
+      "description": "SEO and meta tag violations",
+      "severity": "error",
+      "strings": [
+        "keywords\" content=\"\"",
+        "description\" content=\"\"",
+        "og:title\" content=\"\"",
+        "og:description\" content=\"\"",
+        "twitter:title\" content=\"\"",
+        "twitter:description\" content=\"\""
+      ]
+    }
+  },
+  "file_types": {
+    "code": {
+      "extensions": [".js", ".jsx", ".ts", ".tsx", ".py", ".go", ".java", ".php", ".rb", ".cs"],
+      "check_rules": ["competitor_brands", "placeholder_content", "hardcoded_credentials", "console_debug", "inappropriate_content"]
+    },
+    "i18n": {
+      "patterns": ["**/i18n/**/*", "**/locales/**/*", "**/translations/**/*", "**/*.i18n.*"],
+      "extensions": [".json", ".yaml", ".yml", ".po", ".pot"],
+      "check_rules": ["competitor_brands", "placeholder_content", "inappropriate_content"]
+    },
+    "email_templates": {
+      "patterns": ["**/emails/**/*", "**/templates/email/**/*", "**/mail/**/*"],
+      "extensions": [".html", ".mjml", ".hbs", ".ejs", ".pug"],
+      "check_rules": ["competitor_brands", "email_domains", "placeholder_content", "inappropriate_content"]
+    },
+    "seo": {
+      "patterns": ["**/seo/**/*", "**/meta/**/*"],
+      "extensions": [".html", ".jsx", ".tsx", ".vue"],
+      "check_rules": ["competitor_brands", "seo_violations", "placeholder_content"]
+    },
+    "sitemap": {
+      "patterns": ["**/sitemap*.xml", "**/sitemap*.txt"],
+      "check_rules": ["competitor_brands", "placeholder_content"]
+    },
+    "robots": {
+      "patterns": ["**/robots.txt"],
+      "check_rules": ["competitor_brands"]
+    },
+    "opengraph": {
+      "patterns": ["**/*og-image*", "**/*opengraph*"],
+      "extensions": [".html", ".jsx", ".tsx", ".vue"],
+      "check_rules": ["competitor_brands", "seo_violations", "placeholder_content"]
+    }
+  }
+}

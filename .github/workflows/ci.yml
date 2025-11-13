@@ -1,0 +1,83 @@
+name: CI - String Verification
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - 'release/**'
+      - 'hotfix/**'
+      - 'claude/**'
+  pull_request:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+jobs:
+  verify-strings:
+    name: Verify Forbidden Strings
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+        continue-on-error: false
+
+      - name: Run string verification
+        run: npm run verify:strings:strict
+        env:
+          CI: true
+
+      - name: Upload verification report
+        if: failure()
+        uses: actions/upload-artifact@v3
+        with:
+          name: string-verification-report
+          path: |
+            .ci/
+          retention-days: 7
+
+  verify-strings-shell:
+    name: Verify Forbidden Strings (Shell)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run shell verification
+        run: .ci/verify-strings.sh
+        shell: bash
+
+  build-status:
+    name: Build Status Check
+    runs-on: ubuntu-latest
+    needs: [verify-strings, verify-strings-shell]
+    if: always()
+
+    steps:
+      - name: Check verification results
+        run: |
+          if [ "${{ needs.verify-strings.result }}" != "success" ] || [ "${{ needs.verify-strings-shell.result }}" != "success" ]; then
+            echo "❌ String verification failed!"
+            echo "Build cannot proceed with forbidden strings in the codebase."
+            exit 1
+          else
+            echo "✅ All string verification checks passed!"
+          fi
